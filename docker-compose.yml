@@ -1,0 +1,11 @@
+services:
+  ubeba-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    # Coolify routes your domain to this port. Set the domain on this service in Coolify.
+    expose:
+      - "80"
+    environment:
+      - SERVICE_FQDN_UBEBA_WEB_80

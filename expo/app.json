@@ -15,7 +15,12 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "favicon": "./assets/icon.png",
+      "name": "Ubeba",
+      "shortName": "Ubeba",
+      "themeColor": "#5b2a86",
+      "backgroundColor": "#faf4ec"
     },
     "plugins": [
       "./plugins/lovable-android-min-sdk",

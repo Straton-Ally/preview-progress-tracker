@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <!-- viewport-fit=cover lets the app draw under the iPhone notch and home bar; safe-area insets keep content clear of them. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#faf4ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#160b1e" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Ubeba" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Ubeba</title>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        overflow: hidden;
+        background: #faf4ec;
+        -webkit-tap-highlight-color: transparent;
+        overscroll-behavior: none;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #160b1e;
+        }
+      }
+      /* Wider screens: show the app in a phone-sized column so it looks as it does on a phone. */
+      @media (min-width: 600px) {
+        body {
+          background: #e9dfd6;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+        }
+        #root {
+          flex: none;
+          width: 430px;
+          height: min(100%, 932px);
+          overflow: hidden;
+          background: #faf4ec;
+          box-shadow: 0 20px 60px rgba(36, 16, 47, 0.18);
+          /* Keeps position: fixed bars and toasts inside the phone column. */
+          transform: translateZ(0);
+        }
+      }
+      @media (min-width: 600px) and (min-height: 960px) {
+        #root {
+          border-radius: 32px;
+        }
+      }
+      @media (min-width: 600px) and (prefers-color-scheme: dark) {
+        body {
+          background: #0c0611;
+        }
+        #root {
+          background: #160b1e;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
