@@ -1,19 +1,23 @@
 import { Image } from "expo-image";
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Platform, SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BackToShop } from "@/components/BackToShop";
 import { display, Qty } from "@/components/Qty";
+import { SiteBasket } from "@/components/site/SiteBasket";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { goBack } from "@/lib/nav";
 import { money } from "@/lib/pricing";
 import { clearBasket, type Line, setQty, useShop } from "@/lib/shop";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
+import { useIsWebsite } from "@/lib/viewMode";
 
 const tab = { fontVariant: ["tabular-nums" as const] };
 
@@ -40,6 +44,10 @@ function Row({ line }: { line: Line }) {
 }
 
 export default function Basket() {
+  return useIsWebsite() ? <SiteBasket /> : <MobileBasket />;
+}
+
+function MobileBasket() {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const shop = useShop();
@@ -62,6 +70,7 @@ export default function Basket() {
         headerTintColor: c.primary,
         headerTitleStyle: { color: c.foreground },
         headerStyle: Platform.OS === "web" ? { backgroundColor: c.background } : undefined,
+        headerLeft: BackToShop.when(),
       }}
     />
   );
@@ -77,7 +86,7 @@ export default function Basket() {
         <Text className="mt-stack text-center text-[17px] text-muted-foreground">
           {done ? "This is a demonstration: nothing was charged and no order was sent." : "Add something from the shop to see it here."}
         </Text>
-        <Button className="mt-group min-h-[52px] self-stretch" onPress={() => router.back()}>
+        <Button className="mt-group min-h-[52px] self-stretch" onPress={goBack}>
           Back to the shop
         </Button>
       </View>

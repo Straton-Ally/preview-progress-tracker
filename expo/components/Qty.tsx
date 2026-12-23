@@ -1,5 +1,5 @@
 import { SymbolView } from "expo-symbols";
-import { Pressable, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import { tick } from "@/lib/haptics";
@@ -37,10 +37,9 @@ export function Qty({ value, onChange, min = 0, label }: { value: number; onChan
   );
 }
 
-export function Chips({ options, value, onChange }: { options: string[]; value: string; onChange: (v: string) => void }) {
-  return (
-    <View className="flex-row flex-wrap gap-stack">
-      {options.map((o) => {
+/** `scroll` keeps the chips on one line that scrolls sideways, for rows that would otherwise wrap on narrow phones. */
+export function Chips({ options, value, onChange, scroll }: { options: string[]; value: string; onChange: (v: string) => void; scroll?: boolean }) {
+  const chips = options.map((o) => {
         const on = o === value;
         return (
           <Pressable
@@ -56,9 +55,16 @@ export function Chips({ options, value, onChange }: { options: string[]; value: 
             <Text className={`text-[15px] font-semibold ${on ? "text-primary-foreground" : "text-foreground"}`}>{o}</Text>
           </Pressable>
         );
-      })}
-    </View>
-  );
+  });
+  if (scroll) {
+    return (
+      // Bleeds to the screen edges (-mx-margin) so chips scroll under the page margin instead of being cut at it.
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-margin" contentContainerClassName="gap-stack px-margin">
+        {chips}
+      </ScrollView>
+    );
+  }
+  return <View className="flex-row flex-wrap gap-stack">{chips}</View>;
 }
 
 export const display = { fontFamily: "BricolageGrotesque_700Bold" } as const;

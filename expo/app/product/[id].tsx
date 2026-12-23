@@ -1,22 +1,30 @@
 import { Image } from "expo-image";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BackToShop } from "@/components/BackToShop";
 import { Chips, display, Qty } from "@/components/Qty";
+import { SiteProduct } from "@/components/site/SiteProduct";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { success } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
+import { goBack } from "@/lib/nav";
 import { money } from "@/lib/pricing";
-import { getQty, lineKey, products, setQty } from "@/lib/shop";
+import { getQty, lineKey, type Product, products, setQty } from "@/lib/shop";
 import { useThemeColors } from "@/lib/theme";
+import { useIsWebsite } from "@/lib/viewMode";
 
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const product = products.find((p) => p.id === id) ?? products[0];
+  return useIsWebsite() ? <SiteProduct product={product} /> : <MobileProduct key={product.id} product={product} />;
+}
+
+function MobileProduct({ product }: { product: Product }) {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const toast = useToast();
@@ -30,7 +38,7 @@ export default function ProductScreen() {
     setQty(key, before + qty);
     success();
     toast.show({ message: `${qty} × ${product.name} ${weight.label} added`, action: { label: "Undo", onPress: () => setQty(key, before) } });
-    router.back();
+    goBack();
   };
 
   return (
@@ -43,6 +51,7 @@ export default function ProductScreen() {
           headerShadowVisible: false,
           headerTintColor: c.primary,
           headerStyle: Platform.OS === "web" ? { backgroundColor: c.background } : undefined,
+          headerLeft: BackToShop.when(),
         }}
       />
       <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 140, ...readable }}>

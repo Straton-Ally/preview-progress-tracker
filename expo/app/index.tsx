@@ -7,6 +7,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SegmentedControl } from "@/components/native";
 import { Chips, display, Qty } from "@/components/Qty";
+import { SiteHome } from "@/components/site/SiteHome";
+import { ViewSwitch } from "@/components/ViewSwitch";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToastClearance } from "@/components/ui/Toast";
@@ -16,6 +18,7 @@ import { money, tierIndex, tierPrice, TIERS, unitsToNext } from "@/lib/pricing";
 import { getQty, lineKey, type Product, products, setQty, setTrade, tradeProducts, useShop } from "@/lib/shop";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
+import { useIsWebsite } from "@/lib/viewMode";
 
 const categories = ["All", "Powder", "Ube products", "Bundles"];
 
@@ -99,6 +102,10 @@ function TradeCard({ product }: { product: Product }) {
 }
 
 export default function Home() {
+  return useIsWebsite() ? <SiteHome /> : <MobileHome />;
+}
+
+function MobileHome() {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const shop = useShop();
@@ -127,14 +134,16 @@ export default function Home() {
 
   const pad = { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 120, paddingHorizontal: 20, ...readable };
   const list = category === "All" ? products : products.filter((p) => p.category === category);
+  // An odd card out gets an empty partner, so it keeps half the width instead of stretching across the row.
+  const grid: (Product | null)[] = list.length % 2 === 0 ? [...list.slice(1), null] : list.slice(1);
 
   return (
     <View className="flex-1 bg-background">
       {tab === "shop" ? (
         <FlatList
           key="shop"
-          data={list.slice(1)}
-          keyExtractor={(p) => p.id}
+          data={grid}
+          keyExtractor={(p, i) => p?.id ?? `empty-${i}`}
           numColumns={2}
           columnWrapperStyle={{ gap: 12 }}
           contentContainerStyle={[pad, { gap: 20 }]}
@@ -142,13 +151,18 @@ export default function Home() {
             <View>
               {top}
               <View className="mb-inset">
-                <Chips options={categories} value={category} onChange={setCategory} />
+                <Chips scroll options={categories} value={category} onChange={setCategory} />
               </View>
               {list[0] ? <ShopCard product={list[0]} wide /> : undefined}
             </View>
           }
-          ListFooterComponent={<Text className="mt-item text-[15px] text-muted-foreground">Ready-to-drink ube is coming soon.</Text>}
-          renderItem={({ item }) => <ShopCard product={item} />}
+          ListFooterComponent={
+            <View>
+              <Text className="mt-item text-[15px] text-muted-foreground">Ready-to-drink ube is coming soon.</Text>
+              <ViewSwitch className="mt-group" />
+            </View>
+          }
+          renderItem={({ item }) => (item ? <ShopCard product={item} /> : <View className="flex-1" />)}
         />
       ) : shop.trade ? (
         <FlatList
@@ -168,9 +182,12 @@ export default function Home() {
             </View>
           }
           ListFooterComponent={
-            <Button variant="ghost" className="mt-item" onPress={() => setTrade(false)}>
-              Leave trade account
-            </Button>
+            <View>
+              <Button variant="ghost" className="mt-item" onPress={() => setTrade(false)}>
+                Leave trade account
+              </Button>
+              <ViewSwitch className="mt-group" />
+            </View>
           }
           renderItem={({ item }) => <TradeCard product={item} />}
         />
@@ -203,15 +220,18 @@ export default function Home() {
             </View>
           )}
           ListFooterComponent={
-            <Button
-              className="mt-inset min-h-[52px]"
-              onPress={() => {
-                success();
-                setTrade(true);
-              }}
-            >
-              Preview approved trade account
-            </Button>
+            <View>
+              <Button
+                className="mt-inset min-h-[52px]"
+                onPress={() => {
+                  success();
+                  setTrade(true);
+                }}
+              >
+                Preview approved trade account
+              </Button>
+              <ViewSwitch className="mt-group" />
+            </View>
           }
         />
       )}
