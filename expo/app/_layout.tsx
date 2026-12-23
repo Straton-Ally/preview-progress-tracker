@@ -1,6 +1,7 @@
 // Gesture handler must load before navigation modules (Expo Router requirement).
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
+import { BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold, useFonts } from "@expo-google-fonts/bricolage-grotesque";
 import Constants from "expo-constants";
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -56,6 +57,7 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const scheme = useAppColorScheme();
+  useFonts({ BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold });
   const entranceReady = useEntranceReady();
 
   useLayoutEffect(() => {
